@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-User Face & Pet to 3D Cartoon Converter</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@latest/dist/coco-ssd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎭👥🐾 Multi-User Face & Pet to 3D Cartoon</h1>
+            <p>Scan faces and pets, then watch them transform into 3D cartoon characters with accessories!</p>
+        </header>
+
+        <main>
+            <div class="user-section">
+                <h2>👤 User 1</h2>
+                <div class="camera-section">
+                    <div class="video-container">
+                        <video id="video1" autoplay muted playsinline></video>
+                        <canvas id="canvas1" style="display: none;"></canvas>
+                        <div class="detection-overlay" id="overlay1"></div>
+                    </div>
+                    <div class="controls">
+                        <button id="startBtn1" class="btn primary">Start Camera</button>
+                        <button id="scanBtn1" class="btn secondary" disabled>Scan Face</button>
+                        <button id="resetBtn1" class="btn tertiary">Reset</button>
+                    </div>
+                </div>
+                <div class="model-section">
+                    <div id="model-container1">
+                        <div class="placeholder">
+                            <div class="placeholder-icon">🎨</div>
+                            <p>User 1's 3D cartoon model will appear here</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="user-section">
+                <h2>👤 User 2</h2>
+                <div class="camera-section">
+                    <div class="video-container">
+                        <video id="video2" autoplay muted playsinline></video>
+                        <canvas id="canvas2" style="display: none;"></canvas>
+                        <div class="detection-overlay" id="overlay2"></div>
+                    </div>
+                    <div class="controls">
+                        <button id="startBtn2" class="btn primary">Start Camera</button>
+                        <button id="scanBtn2" class="btn secondary" disabled>Scan Face</button>
+                        <button id="resetBtn2" class="btn tertiary">Reset</button>
+                    </div>
+                </div>
+                <div class="model-section">
+                    <div id="model-container2">
+                        <div class="placeholder">
+                            <div class="placeholder-icon">🎨</div>
+                            <p>User 2's 3D cartoon model will appear here</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pet-section">
+                <h2>🐾 Pet Detection</h2>
+                <div class="camera-section">
+                    <div class="video-container">
+                        <video id="petVideo" autoplay muted playsinline></video>
+                        <canvas id="petCanvas" style="display: none;"></canvas>
+                        <div class="detection-overlay" id="petOverlay"></div>
+                    </div>
+                    <div class="controls">
+                        <button id="startPetBtn" class="btn primary">Start Pet Camera</button>
+                        <button id="scanPetBtn" class="btn secondary" disabled>Scan Pet</button>
+                        <button id="resetPetBtn" class="btn tertiary">Reset Pet</button>
+                    </div>
+                </div>
+                <div class="model-section">
+                    <div id="pet-model-container">
+                        <div class="placeholder">
+                            <div class="placeholder-icon">🐕</div>
+                            <p>Your pet's 3D cartoon model will appear here</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div class="accessories-section">
+            <h2>🎧 Accessories & Clothing</h2>
+            <div class="accessories-grid">
+                <div class="accessory-category">
+                    <h3>Headwear</h3>
+                    <div class="accessory-options">
+                        <button class="accessory-btn" data-type="headphones" data-style="gaming">🎧 Gaming Headphones</button>
+                        <button class="accessory-btn" data-type="headphones" data-style="wireless">🎧 Wireless Headphones</button>
+                        <button class="accessory-btn" data-type="hat" data-style="cap">🧢 Baseball Cap</button>
+                        <button class="accessory-btn" data-type="hat" data-style="beanie">🧶 Beanie</button>
+                    </div>
+                </div>
+                <div class="accessory-category">
+                    <h3>Clothing</h3>
+                    <div class="accessory-options">
+                        <button class="accessory-btn" data-type="shirt" data-style="hoodie">👕 Hoodie</button>
+                        <button class="accessory-btn" data-type="shirt" data-style="t-shirt">👕 T-Shirt</button>
+                        <button class="accessory-btn" data-type="shirt" data-style="dress">👗 Dress</button>
+                        <button class="accessory-btn" data-type="shirt" data-style="suit">🤵 Suit</button>
+                    </div>
+                </div>
+                <div class="accessory-category">
+                    <h3>Pet Accessories</h3>
+                    <div class="accessory-options">
+                        <button class="accessory-btn" data-type="pet-collar" data-style="leather">🐕 Leather Collar</button>
+                        <button class="accessory-btn" data-type="pet-hat" data-style="party">🎉 Party Hat</button>
+                        <button class="accessory-btn" data-type="pet-bowtie" data-style="formal">🎀 Bow Tie</button>
+                        <button class="accessory-btn" data-type="pet-bandana" data-style="colorful">🧣 Bandana</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading" id="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Processing your face...</p>
+        </div>
+
+        <div class="instructions">
+            <h3>How to use:</h3>
+            <ol>
+                <li>Click "Start Camera" for each user and pet camera</li>
+                <li>Position faces/pets in the camera view</li>
+                <li>Click "Scan Face/Pet" to capture and convert to 3D</li>
+                <li>Choose accessories and clothing for your characters</li>
+                <li>Watch your cartoon avatars come to life with accessories!</li>
+            </ol>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
